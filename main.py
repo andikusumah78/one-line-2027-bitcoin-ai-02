@@ -24,6 +24,10 @@ def main() -> None:
     output = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(LINE, encoding="utf-8")
+    # Read-back verification: the file on disk must be byte-identical
+    # to the line, so a partial write can never pass as the entry.
+    if output.read_bytes() != LINE.encode("utf-8"):
+        raise ValueError("entry.txt differs from LINE after write")
 
 
 if __name__ == "__main__":
